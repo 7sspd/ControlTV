@@ -1,0 +1,10 @@
+services:
+  controltv:
+    build: .
+    container_name: controltv
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    # Use host network on Linux for easier LAN access (optional).
+    # Comment "ports" above and uncomment "network_mode" if you prefer:
+    # network_mode: host

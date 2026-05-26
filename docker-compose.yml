@@ -1,0 +1,23 @@
+services:
+  controltv:
+    build: .
+    container_name: controltv
+    # Host network is REQUIRED for mDNS auto-discovery (Linux only).
+    # On Mac/Windows Docker, use bridge with port mapping but lose auto-discovery
+    # (you can still add TVs manually).
+    network_mode: host
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+
+  # Alternative for Mac/Windows: comment out the service above and uncomment below
+  # controltv:
+  #   build: .
+  #   container_name: controltv
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - ./data:/app/data
+  #   restart: unless-stopped

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Control Remoto Smart TV</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="remote-container">
+        <!-- Header -->
+        <div class="remote-header">
+            <div class="ir-indicator" id="irIndicator"></div>
+            <h1>Smart TV Remote</h1>
+            <div class="brand-selector">
+                <select id="brandSelect">
+                    <option value="samsung">Samsung</option>
+                    <option value="lg">LG</option>
+                    <option value="sony">Sony</option>
+                    <option value="philips">Philips</option>
+                    <option value="panasonic">Panasonic</option>
+                    <option value="hisense">Hisense</option>
+                    <option value="tcl">TCL</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Power & Input -->
+        <div class="button-row power-row">
+            <button class="btn btn-power" data-action="power" title="Encender/Apagar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v10M18.36 6.64A9 9 0 1 1 5.64 6.64"/>
+                </svg>
+            </button>
+            <button class="btn btn-func" data-action="input" title="Fuente/Input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <path d="M8 21h8M12 17v4"/>
+                </svg>
+                <span>Input</span>
+            </button>
+            <button class="btn btn-func" data-action="settings" title="Ajustes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span>Ajustes</span>
+            </button>
+        </div>
+
+        <!-- Navigation Pad -->
+        <div class="nav-section">
+            <div class="dpad-container">
+                <button class="btn btn-nav btn-up" data-action="up" title="Arriba">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-8 8h16z"/></svg>
+                </button>
+                <button class="btn btn-nav btn-left" data-action="left" title="Izquierda">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12l8-8v16z"/></svg>
+                </button>
+                <button class="btn btn-ok" data-action="ok" title="OK/Seleccionar">OK</button>
+                <button class="btn btn-nav btn-right" data-action="right" title="Derecha">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-8-8v16z"/></svg>
+                </button>
+                <button class="btn btn-nav btn-down" data-action="down" title="Abajo">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l8-8H4z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Back, Home, Menu -->
+        <div class="button-row nav-actions">
+            <button class="btn btn-action" data-action="back" title="Volver">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Volver</span>
+            </button>
+            <button class="btn btn-action" data-action="home" title="Inicio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9,22 9,12 15,12 15,22"/>
+                </svg>
+                <span>Inicio</span>
+            </button>
+            <button class="btn btn-action" data-action="menu" title="Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+                <span>Menu</span>
+            </button>
+        </div>
+
+        <!-- Volume & Channel -->
+        <div class="vol-ch-section">
+            <div class="vol-group">
+                <span class="group-label">VOL</span>
+                <button class="btn btn-volch" data-action="vol_up" title="Subir Volumen">+</button>
+                <button class="btn btn-volch" data-action="vol_down" title="Bajar Volumen">&minus;</button>
+            </div>
+            <button class="btn btn-mute" data-action="mute" title="Silenciar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+            </button>
+            <div class="ch-group">
+                <span class="group-label">CH</span>
+                <button class="btn btn-volch" data-action="ch_up" title="Canal Arriba">+</button>
+                <button class="btn btn-volch" data-action="ch_down" title="Canal Abajo">&minus;</button>
+            </div>
+        </div>
+
+        <!-- Number Pad -->
+        <div class="numpad">
+            <button class="btn btn-num" data-action="1">1</button>
+            <button class="btn btn-num" data-action="2">2</button>
+            <button class="btn btn-num" data-action="3">3</button>
+            <button class="btn btn-num" data-action="4">4</button>
+            <button class="btn btn-num" data-action="5">5</button>
+            <button class="btn btn-num" data-action="6">6</button>
+            <button class="btn btn-num" data-action="7">7</button>
+            <button class="btn btn-num" data-action="8">8</button>
+            <button class="btn btn-num" data-action="9">9</button>
+            <button class="btn btn-num btn-guide" data-action="guide">Guia</button>
+            <button class="btn btn-num" data-action="0">0</button>
+            <button class="btn btn-num btn-info" data-action="info">Info</button>
+        </div>
+
+        <!-- Media Controls -->
+        <div class="media-controls">
+            <button class="btn btn-media" data-action="rewind" title="Rebobinar">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="19,20 9,12 19,4"/><polygon points="11,20 1,12 11,4"/></svg>
+            </button>
+            <button class="btn btn-media btn-play" data-action="play_pause" title="Play/Pausa">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            </button>
+            <button class="btn btn-media" data-action="stop" title="Detener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            </button>
+            <button class="btn btn-media" data-action="forward" title="Adelantar">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,4 15,12 5,20"/><polygon points="13,4 23,12 13,20"/></svg>
+            </button>
+        </div>
+
+        <!-- Color Buttons (Teletext) -->
+        <div class="color-buttons">
+            <button class="btn btn-color btn-red" data-action="red" title="Rojo"></button>
+            <button class="btn btn-color btn-green" data-action="green" title="Verde"></button>
+            <button class="btn btn-color btn-yellow" data-action="yellow" title="Amarillo"></button>
+            <button class="btn btn-color btn-blue" data-action="blue" title="Azul"></button>
+        </div>
+
+        <!-- Smart TV Apps -->
+        <div class="smart-apps">
+            <button class="btn btn-app" data-action="netflix" title="Netflix">
+                <span class="app-label">NETFLIX</span>
+            </button>
+            <button class="btn btn-app" data-action="youtube" title="YouTube">
+                <span class="app-label">YouTube</span>
+            </button>
+            <button class="btn btn-app" data-action="prime" title="Prime Video">
+                <span class="app-label">Prime</span>
+            </button>
+            <button class="btn btn-app" data-action="disney" title="Disney+">
+                <span class="app-label">Disney+</span>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="remote-footer">
+            <p class="signal-status" id="signalStatus">Listo para enviar</p>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

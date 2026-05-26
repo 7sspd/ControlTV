@@ -1,24 +1,24 @@
-FROM nginx:alpine
+FROM node:20-alpine
 
-# Copy static files
-COPY index.html /usr/share/nginx/html/
-COPY styles.css /usr/share/nginx/html/
-COPY app.js /usr/share/nginx/html/
+WORKDIR /app
 
-# Custom nginx config: disable cache for development
-RUN printf 'server {\n\
-    listen 80;\n\
-    server_name _;\n\
-    root /usr/share/nginx/html;\n\
-    index index.html;\n\
-    \n\
-    location / {\n\
-        try_files $uri $uri/ /index.html;\n\
-        add_header Cache-Control "no-cache, no-store, must-revalidate";\n\
-    }\n\
-}\n' > /etc/nginx/conf.d/default.conf
+# Install deps
+COPY package.json package-lock.json* ./
+RUN npm install --omit=dev --no-audit --no-fund
 
-EXPOSE 80
+# Copy source
+COPY index.js ./
+COPY src ./src
+COPY public ./public
 
-HEALTHCHECK --interval=30s --timeout=3s \
-    CMD wget --quiet --tries=1 --spider http://localhost/ || exit 1
+# Persistent data dir for paired certificates and devices
+RUN mkdir -p /app/data
+VOLUME /app/data
+
+ENV PORT=3000
+EXPOSE 3000
+
+# IMPORTANT: for mDNS to discover TVs on the LAN, run with --network=host (Linux)
+# Otherwise you'll need to use the manual "Add TV" button.
+
+CMD ["node", "index.js"]

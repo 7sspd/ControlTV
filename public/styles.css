@@ -1047,3 +1047,118 @@ body {
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 }
+
+
+
+/* ===== ADDED FOR mDNS / PAIRING ===== */
+
+.manager-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.manager-actions .btn-add-tv {
+    flex: 1;
+}
+
+.btn-refresh {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--border-radius);
+    background: var(--btn-bg);
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    flex-shrink: 0;
+    font-family: inherit;
+}
+
+.btn-refresh:hover {
+    background: var(--btn-hover);
+}
+
+.btn-refresh svg {
+    width: 22px;
+    height: 22px;
+}
+
+.btn-refresh.spinning svg {
+    animation: spin 0.6s linear;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Status badges on TV cards */
+.tv-card-badges {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-discovered {
+    background: rgba(52, 152, 219, 0.18);
+    color: #3498db;
+}
+
+.badge-online {
+    background: rgba(0, 200, 100, 0.15);
+    color: var(--success);
+}
+
+.badge-paired {
+    background: rgba(241, 196, 15, 0.15);
+    color: var(--warning);
+}
+
+/* Pair modal */
+.modal-pair .modal-header {
+    border-bottom: none;
+    text-align: center;
+    justify-content: center;
+}
+
+.pair-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+    color: var(--accent);
+}
+
+.pair-icon svg {
+    width: 56px;
+    height: 56px;
+}
+
+.pair-status {
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+#pinInput {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 8px;
+    font-family: 'Inter', monospace;
+}

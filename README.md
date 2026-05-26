@@ -1,120 +1,136 @@
 # ControlTV
 
-Web app para controlar Smart TVs (Samsung, LG, Sony, Roku, Philips) por red local desde cualquier dispositivo: PC, móvil o tablet.
+Web app + servidor Node.js para controlar Smart TVs (Android TV/Google TV, Samsung, LG, Sony, Roku, Philips) por red local desde cualquier dispositivo: PC, móvil o tablet.
 
-## Requisitos
+**Descubrimiento automático por mDNS** — no necesitas conocer las IPs de tus TVs, el servidor las encuentra solas.
 
-- Tu Smart TV y el dispositivo desde el que la controlas deben estar **en la misma red WiFi**.
-- Necesitas la **IP local** de cada TV (Ajustes → Red en la TV).
+## Arranque rápido
 
-## Cómo usarla en tu móvil
-
-Tienes que servir la página desde un equipo en tu red local (tu PC) para que el móvil pueda acceder a ella. Hay dos formas:
-
-### Opción A — Node.js (recomendado, sin dependencias)
+### Opción A — Node.js (recomendada)
 
 ```bash
-node server.js
-```
-
-O con npm:
-
-```bash
+npm install
 npm start
 ```
 
-Verás algo como:
+Verás:
 
 ```
-  Local:    http://localhost:8080
-  Red:      http://192.168.1.50:8080   (eth0)
+==================================================
+  Control TV - helper iniciado
+==================================================
+
+  Local:    http://localhost:3000
+  Movil:    http://192.168.1.50:3000   (en la misma Wi-Fi)
+
+  Buscando TVs por mDNS...
+  (se mostraran cuando respondan al multicast)
+
+[discovery] mDNS escuchando: androidtvremote2, androidtvremote, googlecast, airplay, samsungmsf
+[discovery] + KODAK Smart TV (192.168.1.81) [androidtvremote2,googlecast]
 ```
 
-Desde tu **móvil** (en la misma WiFi) abre la URL "Red" en el navegador, por ejemplo:
-`http://192.168.1.50:8080`
+Desde tu **móvil** (misma WiFi) abre la URL "Movil" — ej. `http://192.168.1.50:3000`.
 
-Puedes cambiar el puerto:
-
-```bash
-node server.js 3000
-# o
-PORT=3000 npm start
-```
-
-### Opción B — Docker
+### Opción B — Docker (Linux)
 
 ```bash
 docker compose up -d
 ```
 
-Esto levanta nginx en el puerto 8080. Para acceder desde el móvil necesitas saber la IP de tu PC en la red:
+> **Importante:** mDNS necesita `network_mode: host` (ya configurado en `docker-compose.yml`). Esto solo funciona en **Linux**. En Mac/Windows Docker no podrás auto-descubrir TVs por las limitaciones del bridge — usa la Opción A o añade las TVs manualmente.
 
-**Linux/Mac:**
-```bash
-hostname -I              # Linux
-ipconfig getifaddr en0   # Mac
-```
-
-**Windows (PowerShell):**
-```powershell
-ipconfig | findstr IPv4
-```
-
-Luego abre `http://TU_IP:8080` desde el móvil.
-
-Para detenerlo:
+Para detener:
 
 ```bash
 docker compose down
 ```
 
-## Importante: HTTP vs HTTPS
+## Cómo funciona
 
-El servidor sirve la página por **HTTP** intencionadamente porque los TVs LG webOS usan WebSocket inseguro (`ws://`) y los navegadores **no permiten** mezclar HTTPS con `ws://`. Si servís por HTTPS, LG no funcionará.
+```
+┌─────────────────┐         mDNS multicast          ┌──────────┐
+│  helper Node.js │ ◄──────────────────────────────► │ Smart TVs│
+│   (en tu PC)    │   API REST + WS + IRCC + ECP    │  en LAN  │
+│   port 3000     │ ◄──────────────────────────────► └──────────┘
+└────────┬────────┘
+         │ HTTP /api/*
+         ▼
+┌─────────────────┐
+│   Frontend web  │   ← lo abres desde el móvil o PC
+│  (responsive)   │     en http://IP:3000
+└─────────────────┘
+```
 
-Para Samsung, la primera vez que conectes, tu navegador te pedirá aceptar el certificado autofirmado de la TV. Visita `https://IP_DE_LA_TV:8002` una vez y acepta el certificado, después la app funcionará.
+El servidor:
+1. Escucha mDNS para `androidtvremote2`, `androidtvremote`, `googlecast`, `airplay`, `samsungmsf`
+2. Mantiene un registro de TVs (auto-descubiertas + manuales) persistido en `data/devices.json`
+3. Expone una API REST para que el frontend envíe comandos
+4. Habla con cada TV usando su protocolo nativo
+
+El frontend es una SPA estática que consume `/api/devices` y envía comandos vía `POST /api/devices/{id}/key`.
 
 ## Compatibilidad por marca
 
-| Marca | Protocolo | Funciona desde navegador |
-|-------|-----------|--------------------------|
-| Samsung Tizen (2016+) | WebSocket WSS:8002 | Sí — pide aceptar en TV la 1ª vez |
-| LG webOS | WebSocket WS:3000 | Sí — sirve por HTTP |
-| Roku / TCL Roku | HTTP ECP:8060 | Sí — sin emparejamiento |
-| Sony Bravia | IRCC SOAP:80 | Sí — configura Pre-Shared Key |
-| Philips JointSpace | HTTP:1925 | Sí — modelos 2014+ |
-| Android TV / Google TV | ADB | No — usa la app oficial |
+| Marca | Protocolo | Pairing | Notas |
+|-------|-----------|---------|-------|
+| **Android TV / Google TV** | Android TV Remote v2 (TLS) | PIN 6 dígitos en TV | KODAK, TCL Google TV, Sony Google TV, Hisense Vidaa, Chromecast con Google TV |
+| **Samsung Tizen** (2016+) | WebSocket WSS:8002 | Popup en TV | Token persistente |
+| **LG webOS** | WebSocket WS:3000 | Prompt en TV | Token persistente |
+| **Roku / TCL Roku** | HTTP ECP:8060 | — | Sin emparejamiento |
+| **Sony Bravia** | IRCC SOAP | Pre-Shared Key | Configura PSK en Ajustes → Red |
+| **Philips JointSpace** | HTTP:1925 | — | Modelos 2014+ |
 
-## Cómo funciona
+## Endpoints API
 
-- **Vista 1 — Mis TVs:** lista de TVs guardadas. Botones para añadir, editar, eliminar. Pulsa una TV para abrir su control.
-- **Vista 2 — Control remoto:** mando completo (power, D-pad, volumen, canal, numpad, multimedia, colores teletexto, apps Netflix/YouTube/Prime/Disney+).
-- Los datos de tus TVs se guardan en **localStorage** del navegador en el que abres la app. Cada dispositivo tiene su propia lista (puedes añadir las mismas TVs en el móvil y en el PC).
-- En PC funcionan los **atajos de teclado**: flechas, Enter (OK), Esc (Volver), espacio (Play), +/- (volumen), 0–9, M (mute), P (power), I (info), G (guía), H (home).
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `GET` | `/api/health` | Healthcheck |
+| `GET` | `/api/devices` | Lista de TVs (descubiertas + manuales) |
+| `POST` | `/api/devices` | Añadir TV manualmente `{name, brand, ip}` |
+| `DELETE` | `/api/devices/:id` | Eliminar |
+| `POST` | `/api/devices/:id/key` | Enviar comando `{key: "power"}` |
+| `POST` | `/api/devices/:id/pair` | Iniciar emparejamiento (Android TV) |
+| `POST` | `/api/devices/:id/pin` | Confirmar PIN `{pin: "123456"}` |
+| `POST` | `/api/discover/refresh` | Re-trigger mDNS |
+
+Acciones (`key`) soportadas: `power, input, settings, up, down, left, right, ok, back, home, menu, vol_up, vol_down, mute, ch_up, ch_down, 0..9, guide, info, rewind, play_pause, stop, forward, red, green, yellow, blue, netflix, youtube, prime, disney`.
+
+## Atajos de teclado (PC)
+
+Flechas, Enter (OK), Esc (Volver), espacio (Play/Pausa), `+`/`-` (volumen), `0`-`9`, `M` (mute), `P` (power), `I` (info), `G` (guía), `H` (home), PageUp/Down (canal).
 
 ## Firewall
 
-Si no puedes acceder desde el móvil, comprueba que el firewall del PC permite conexiones entrantes en el puerto 8080:
+Si el móvil no puede acceder, abre el puerto:
 
-**Linux (ufw):**
-```bash
-sudo ufw allow 8080/tcp
-```
+- **Linux:** `sudo ufw allow 3000/tcp`
+- **Windows:** Firewall de Windows → Reglas de entrada → Nueva regla → TCP 3000
+- **Mac:** Preferencias → Seguridad → Firewall → permite Node
 
-**Windows:** Panel de control → Firewall de Windows → Reglas de entrada → Nueva regla → Puerto TCP 8080 → Permitir.
-
-**Mac:** Preferencias → Seguridad → Firewall → Opciones → permitir conexiones entrantes para Node/Docker.
-
-## Estructura del proyecto
+## Estructura
 
 ```
 ControlTV/
-├── index.html         # UI (gestor de TVs + control remoto)
-├── styles.css         # Estilos responsive
-├── app.js             # Drivers de red + lógica
-├── server.js          # Servidor Node.js sin dependencias
+├── index.js               # Backend (Express + mDNS + API)
 ├── package.json
-├── Dockerfile         # Imagen nginx con los archivos estáticos
+├── src/
+│   ├── discovery.js       # Bonjour mDNS browser
+│   ├── deviceManager.js   # Registro de dispositivos
+│   └── drivers/
+│       ├── index.js       # Dispatcher
+│       ├── androidtv.js   # Android TV Remote v2 (PIN pairing)
+│       ├── samsung.js     # Tizen WSS
+│       ├── lg.js          # webOS WS + input pointer
+│       ├── roku.js        # ECP HTTP
+│       ├── sony.js        # IRCC SOAP
+│       └── philips.js     # JointSpace HTTP
+├── public/
+│   ├── index.html         # SPA: lista TVs + control
+│   ├── styles.css
+│   └── app.js             # Cliente que consume /api
+├── data/                  # Persistencia (devices.json, certs)
+├── Dockerfile
 ├── docker-compose.yml
 └── README.md
 ```
